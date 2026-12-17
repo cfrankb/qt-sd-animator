@@ -113,12 +113,6 @@ MainWindow::MainWindow(QWidget* parent)
     auto* size_layout = new QHBoxLayout;
     size_layout->addWidget(new QLabel("Size:"));
     m_sizeCombo = new QComboBox;
-    m_sizeCombo->addItem("1:1 512x512 (small)", "512,512");
-    m_sizeCombo->addItem("2:3 848x1264", "848,1264");
-    m_sizeCombo->addItem("1:1 1024x1024", "1024,1024");
-    m_sizeCombo->addItem("4:3 1024x768", "1024,768");
-    m_sizeCombo->addItem("16:9 1376x768", "1376,768");
-    m_sizeCombo->setCurrentIndex(0);
     size_layout->addWidget(m_sizeCombo);
     ws_layout->addLayout(size_layout);
 
@@ -363,6 +357,16 @@ void MainWindow::updateWindowTitle()
     setWindowTitle(base);
 }
 
+const PixelSize* MainWindow::sizeForUuid(const QString& uuid)
+{
+    const auto& sizes = SettingsManager::instance().m_sizes;
+    for (const auto& s : sizes) {
+        if (s.uuid == uuid)
+            return &s;
+    }
+    return nullptr;
+}
+
 void MainWindow::loadSizeConfig(const QJsonArray &sizesArr)
 {
     if (sizesArr.isEmpty()) {
@@ -517,7 +521,7 @@ void MainWindow::newFile() {
             return;
         }
     }
-    //m_currentSavePath.clear();
+    m_currentSavePath.clear();
     m_dirty = false;
     //m_sourceImageEdit->clear();
     //m_promptEdit->clear();
@@ -653,15 +657,14 @@ void MainWindow::processClicked() {
         args << "--llm" << model.llm;
     if (!model.vae.isEmpty())
         args << "--vae" << model.vae;
-    QStringList sizeParts = m_sizeCombo->currentData().toString().split(',');
-    int width = 512;
-    int height = 512;
-    if (sizeParts.size() == 2) {
-        width = sizeParts[0].toInt();
-        height = sizeParts[1].toInt();
+    const PixelSize* size = sizeForUuid(m_sizeCombo->currentData().toString());
+    if (!size) {
+        m_outputWidget->append("No Size");
+        return;
     }
-    args << "--width" << QString::number(width);
-    args << "--height" << QString::number(height);
+    m_outputWidget->append(QString("Size=%1 %2x%3").arg(size->text).arg(size->w).arg(size->h));
+    args << "--width" << QString::number(size->w);
+    args << "--height" << QString::number(size->h);
     
     // Parse additional parameters (one per line)
     for (const auto& param : model.additionalParameters) {
@@ -706,15 +709,9 @@ void MainWindow::processClicked() {
         presetObj["prompt"] = m_promptEdit->toPlainText();
         presetObj["negative_prompt"] = m_negativePromptEdit->toPlainText();
         presetObj["seed"] = m_seedEdit->text();
-        QStringList sizeParts = m_sizeCombo->currentData().toString().split(',');
-        int width = 0;
-        int height = 0;
-        if (sizeParts.size() == 2) {
-            width = sizeParts[0].toInt();
-            height = sizeParts[1].toInt();
-        }
-        presetObj["width"] = QString::number(width);
-        presetObj["height"] = QString::number(height);
+        const PixelSize* size = sizeForUuid(m_sizeCombo->currentData().toString());
+        presetObj["width"] = QString::number(size ? size->w : 0);
+        presetObj["height"] = QString::number(size ? size->h : 0);
         writeCompanionJson(outputPath, command,  model, presetObj, m_sourceImageEdit->text(), exitCode);
 
         m_currentProcess->deleteLater();

@@ -5,11 +5,11 @@
             "additional_parameters": [
                 "--mode vid_gen",
                 "--video-frames 24",
+                "--fps 24",
                 "--steps 12",
                 "--cfg-scale 1.0",
                 "--backend te=cpu",
-                "--diffusion-fa",
-                "--fps 24"
+                "--diffusion-fa"
             ],
             "diffusion-model": "/disks/white/cfrankb/models/minimax/minimax_h3_fl2va_pruned-Q3_K.gguf",
             "ext": ".avi",
@@ -18,7 +18,7 @@
             "notes": "",
             "source_image_required": true,
             "uuid": "3f8ca972-3613-4968-b82f-0201d4c5469d",
-            "vae": "/disks/white/cfrankb/models/minimax/minimax_h3_video_vae_fp16.safetensors"
+            "vae": "/disks/white/cfrankb/models/minimax/vae/minimax_h3_video_vae_fp16.safetensors"
         },
         {
             "additional_parameters": [
@@ -30,7 +30,7 @@
             ],
             "diffusion-model": "/disks/white/cfrankb/models/krea2/krea2_turbo-Q4_K_M.gguf",
             "ext": ".png",
-            "llm": "/disks/white/cfrankb/models/krea2/Qwen3-VL-4B-Instruct-abliterated-v1.Q4_K_M.gguf",
+            "llm": "/disks/white/cfrankb/models/krea2/Qwen3-VL-4B-Instruct-abliterated-v1.IQ4_XS.gguf",
             "name": "Krea2",
             "notes": "",
             "source_image_required": false,
@@ -46,7 +46,7 @@
             ],
             "diffusion-model": "/disks/white/cfrankb/models/krea2/krea2_turbo-Q4_K_M.gguf",
             "ext": ".png",
-            "llm": "/disks/white/cfrankb/models/krea2/Qwen3-VL-4B-Instruct-abliterated-v1.Q4_K_M.gguf",
+            "llm": "/disks/white/cfrankb/models/krea2/Qwen3-VL-4B-Instruct-abliterated-v1.IQ4_XS.gguf",
             "name": "Krea2 Small",
             "notes": "",
             "source_image_required": false,
@@ -98,11 +98,11 @@
                 "--cfg-scale 1.0",
                 "--steps 8"
             ],
-            "diffusion-model": "/disks/white/cfrankb/models/z_image/z_image_turbo-Q4_K.gguf",
+            "diffusion-model": "/disks/white/cfrankb/models/z_image/z_image_turbo-Q4_0.gguf",
             "ext": ".png",
             "llm": "/disks/white/cfrankb/models/z_image/text_encoder/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
             "name": "zimage-turbo",
-            "notes": "",
+            "notes": "hf download hf://leejet/Z-Image-Turbo-GGUF/z_image_turbo-Q4_0.gguf\nhf download hf://unsloth/Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
             "source_image_required": false,
             "uuid": "1e1887dc-b916-4f19-a048-bf189eec9a6d",
             "vae": "/disks/white/cfrankb/models/z_image/vae/ae.safetensors"
@@ -121,7 +121,7 @@
             "ext": ".png",
             "llm": "/disks/white/cfrankb/models/qwen_image_edit/Qwen2.5-VL-7B-Instruct-IQ4_XS.gguf",
             "name": "Qwen-Image-Edit",
-            "notes": "--sampling-method euler\n--cfg-scale 1.0\n\n--offload-to-cpu",
+            "notes": "--sampling-method euler\n--cfg-scale 1.0\n\n--offload-to-cpu\n\nhttps://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct-GGUF/tree/main\nhttps://huggingface.co/unsloth/Qwen-Image-2512-GGUF/blob/main/README.md\nhf download hf://unsloth/Qwen-Image-2512-GGUF/qwen-image-2512-Q3_K_M.gguf\nhf download hf://Comfy-Org/Qwen-Image_ComfyUI/split_files/vae/qwen_image_vae.safetensors",
             "source_image_required": true,
             "uuid": "2fe3a807-003c-4e00-83f5-d88b1465c1a2",
             "vae": "/disks/white/cfrankb/models/qwen_image_edit/split_files/vae/qwen_image_vae.safetensors"
@@ -144,7 +144,7 @@
             "notes": "~/bin/get.sh larryvrh/MiniMax-H3-Turbo-Lora minimax_h3_turbo_v4_step600.safetensors\n",
             "source_image_required": true,
             "uuid": "135469e5-d458-403d-b1f3-ef3adf0a4266",
-            "vae": "/disks/white/cfrankb/models/minimax/minimax_h3_video_vae_fp16.safetensors"
+            "vae": "/disks/white/cfrankb/models/minimax/vae/minimax_h3_video_vae_fp16.safetensors"
         }
     ],
     "output_path": "/home/cfrankb/Documents/out",

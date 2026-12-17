@@ -60,6 +60,7 @@ private:
     void refreshRecentMenu();
     void updateRecentFileList();
     void loadSizeConfig(const QJsonArray &sizesArr);
+    const PixelSize* sizeForUuid(const QString& uuid);
 
     QComboBox* m_modelCombo;
     QComboBox* m_sizeCombo;
