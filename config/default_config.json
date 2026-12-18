@@ -133,6 +133,7 @@
                 "--fps 24",
                 "--steps 6",
                 "--cfg-scale 1.0",
+                "--scheduler simple",
                 "--backend te=cpu",
                 "--diffusion-fa",
                 "--lora-model-dir /disks/white/cfrankb/models/minimax/lora"
@@ -142,6 +143,7 @@
             "llm": "/disks/white/cfrankb/models/minimax/qwen3vl_32b_minimax_h3-Q2_K_M.gguf",
             "name": "Minimax H3 - turbo",
             "notes": "~/bin/get.sh larryvrh/MiniMax-H3-Turbo-Lora minimax_h3_turbo_v4_step600.safetensors\n",
+            "prompt_tag": "<lora:minimax_h3_turbo_v4_step600_ema:1.0>",
             "source_image_required": true,
             "uuid": "135469e5-d458-403d-b1f3-ef3adf0a4266",
             "vae": "/disks/white/cfrankb/models/minimax/vae/minimax_h3_video_vae_fp16.safetensors"

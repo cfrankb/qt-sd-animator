@@ -89,6 +89,9 @@ ModelManagerDialog::ModelManagerDialog(QWidget* parent)
     m_extCombo->addItems({".png", ".avi"});
     m_extCombo->setCurrentText(".avi");
 
+    form_layout->addRow("Prompt Tag:", m_promptTagEdit = new QLineEdit);
+    m_promptTagEdit->setPlaceholderText("e.g. <lora:my_lora:1.0> — appended to the prompt");
+
     form_layout->addRow("Additional Parameters:", m_parametersEdit = new QPlainTextEdit);
     m_parametersEdit->setPlaceholderText("One argument per line");
     m_parametersEdit->setMaximumHeight(100);
@@ -160,6 +163,7 @@ void ModelManagerDialog::saveFormToLocal() {
     for (int i = 0; i < params.size(); ++i) params[i] = params[i].trimmed();
     m.additionalParameters = params;
     m.notes = m_notesEdit->toPlainText();
+    m.promptTag = m_promptTagEdit->text().trimmed();
 }
 
 void ModelManagerDialog::loadFormFromLocal(int index) {
@@ -171,6 +175,7 @@ void ModelManagerDialog::loadFormFromLocal(int index) {
     m_vaeEdit->setText(m.vae);
     m_sourceImageRequiredCheck->setChecked(m.sourceImageRequired);
     m_extCombo->setCurrentText(m.ext);
+    m_promptTagEdit->setText(m.promptTag);
     m_parametersEdit->setPlainText(m.additionalParameters.join('\n'));
     m_notesEdit->setPlainText(m.notes);
 }

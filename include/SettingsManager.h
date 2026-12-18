@@ -25,6 +25,7 @@ struct ModelSettings {
     QString ext = ".png";
     QStringList additionalParameters;
     QString notes;
+    QString promptTag;
 };
 
 struct PresetSettings {

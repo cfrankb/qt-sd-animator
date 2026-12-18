@@ -45,6 +45,7 @@ private:
     QLineEdit* m_vaeEdit;
     QCheckBox* m_sourceImageRequiredCheck;
     QComboBox* m_extCombo;
+    QLineEdit* m_promptTagEdit;
     QPlainTextEdit* m_parametersEdit;
     QPlainTextEdit* m_notesEdit;
 };

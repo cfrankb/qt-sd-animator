@@ -644,7 +644,11 @@ void MainWindow::processClicked() {
     if (!m_sourceImageEdit->text().isEmpty())
         args << "--init-img" << m_sourceImageEdit->text();
     args << "--output" << outputPath;
-    args << "--prompt" << m_promptEdit->toPlainText();
+    QString prompt = m_promptEdit->toPlainText();
+    if (!model.promptTag.isEmpty()) {
+        prompt += "\n" + model.promptTag.trimmed();
+    }
+    args << "--prompt" << prompt;
     if (!m_negativePromptEdit->toPlainText().isEmpty()) {
         args << "--negative-prompt" << m_negativePromptEdit->toPlainText();
     }

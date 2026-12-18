@@ -93,6 +93,7 @@ void SettingsManager::loadFromJson(const QJsonObject& obj) {
         m.sourceImageRequired = modelVal.toObject().value("source_image_required").toBool(true);
         m.ext = modelVal.toObject().value("ext").toString(".avi");
         m.notes = modelVal.toObject().value("notes").toString();
+        m.promptTag = modelVal.toObject().value("prompt_tag").toString();
 
         // Handle backward compatibility: parameters may be string or array
         QJsonValue paramsVal = modelVal.toObject().value("additional_parameters");
@@ -149,6 +150,8 @@ QJsonObject SettingsManager::toJson() const {
         mObj["source_image_required"] = m.sourceImageRequired;
         mObj["ext"] = m.ext;
         mObj["notes"] = m.notes;
+        if (!m.promptTag.isEmpty())
+            mObj["prompt_tag"] = m.promptTag;
 
         // Save additional_parameters as JSON array
         QJsonArray paramsArr;
