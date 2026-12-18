@@ -107,6 +107,12 @@ MainWindow::MainWindow(QWidget* parent)
     model_layout->addWidget(new QLabel("Model:"));
     m_modelCombo = new QComboBox;
     model_layout->addWidget(m_modelCombo);
+    m_refreshBtn = new QPushButton("Refresh");
+    m_refreshBtn->setToolTip("Reload the current config file");
+    m_refreshBtn->setEnabled(false);
+    connect(m_refreshBtn, &QPushButton::clicked, this, &MainWindow::refreshFile);
+    model_layout->addStretch();
+    model_layout->addWidget(m_refreshBtn);
     ws_layout->addLayout(model_layout);
 
     // Size selector
@@ -199,6 +205,13 @@ MainWindow::MainWindow(QWidget* parent)
     m_stopBtn->setEnabled(false);
     btn_layout->addWidget(m_processBtn);
     btn_layout->addWidget(m_stopBtn);
+    btn_layout->addStretch();
+    auto* savePresetBtn = new QPushButton("Save Preset");
+    auto* loadPresetBtn = new QPushButton("Load Preset");
+    btn_layout->addWidget(savePresetBtn);
+    btn_layout->addWidget(loadPresetBtn);
+    connect(savePresetBtn, &QPushButton::clicked, this, &MainWindow::saveUiPreset);
+    connect(loadPresetBtn, &QPushButton::clicked, this, &MainWindow::loadUiPreset);
     ws_layout->addLayout(btn_layout);
     connect(m_processBtn, &QPushButton::clicked, this, &MainWindow::processClicked);
     connect(m_stopBtn, &QPushButton::clicked, this, &MainWindow::stopClicked);
@@ -402,6 +415,7 @@ void MainWindow::openFile() {
             file += ".json";
         }
         m_currentSavePath = file;
+        m_refreshBtn->setEnabled(true);
 
         // Load the file to check for sizes
         QFile loadFile(file);
@@ -467,6 +481,7 @@ bool MainWindow::saveAsFile() {
         file += ".json";
     }
     m_currentSavePath = file;
+    m_refreshBtn->setEnabled(true);
     // Sync m_sizes to SettingsManager before saving
     QJsonObject obj = SettingsManager::instance().toJson();
     QFile outFile(file);
@@ -480,6 +495,94 @@ bool MainWindow::saveAsFile() {
         return true;
     }
     return false;
+}
+
+static QString uiPresetsPath() {
+    return QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/qt-sd-animator/ui_presets.json";
+}
+
+static QJsonObject readUiPresets() {
+    QFile f(uiPresetsPath());
+    if (f.open(QIODevice::ReadOnly)) {
+        QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+        if (doc.isObject()) return doc.object();
+    }
+    return {};
+}
+
+void MainWindow::refreshFile() {
+    if (m_currentSavePath.isEmpty()) return;
+    if (m_dirty) {
+        auto ret = QMessageBox::warning(this, "Unsaved Changes",
+                                        "Reloading the config file discards unsaved changes. Continue?",
+                                        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (ret != QMessageBox::Yes) return;
+    }
+    if (SettingsManager::instance().loadSettings(m_currentSavePath)) {
+        refreshDropDowns();
+        m_dirty = false;
+        updateWindowTitle();
+        statusBar()->showMessage("Reloaded: " + m_currentSavePath);
+    } else {
+        statusBar()->showMessage("Reload failed: " + m_currentSavePath);
+    }
+}
+
+void MainWindow::saveUiPreset() {
+    bool ok;
+    QString name = QInputDialog::getText(this, "Save Preset", "Preset name:", QLineEdit::Normal, QString(), &ok).trimmed();
+    if (!ok || name.isEmpty()) return;
+    QJsonObject presets = readUiPresets();
+    if (presets.contains(name)) {
+        auto ret = QMessageBox::question(this, "Overwrite Preset",
+                                         "Preset \"" + name + "\" already exists. Overwrite?",
+                                         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (ret != QMessageBox::Yes) return;
+    }
+    QJsonObject s;
+    s["model"] = m_modelCombo->currentData().toString();
+    s["size"] = m_sizeCombo->currentData().toString();
+    s["source_image"] = m_sourceImageEdit->text();
+    s["prompt"] = m_promptEdit->toPlainText();
+    s["negative_prompt"] = m_negativePromptEdit->toPlainText();
+    s["seed"] = m_seedEdit->text();
+    s["basename"] = m_filenameEdit->text();
+    s["datetime"] = m_datetimeCheckbox->isChecked();
+    presets[name] = s;
+    QFile f(uiPresetsPath());
+    if (f.open(QIODevice::WriteOnly)) {
+        f.write(QJsonDocument(presets).toJson(QJsonDocument::Indented));
+        statusBar()->showMessage("Preset saved: " + name);
+    } else {
+        statusBar()->showMessage("Failed to save preset");
+    }
+}
+
+void MainWindow::loadUiPreset() {
+    QJsonObject presets = readUiPresets();
+    if (presets.isEmpty()) {
+        statusBar()->showMessage("No presets saved");
+        return;
+    }
+    QStringList names;
+    for (auto it = presets.begin(); it != presets.end(); ++it) names << it.key();
+    bool ok;
+    QString name = QInputDialog::getItem(this, "Load Preset", "Preset:", names, 0, false, &ok);
+    if (!ok || name.isEmpty()) return;
+    QJsonObject s = presets[name].toObject();
+    auto select = [this](QComboBox* combo, const QString& uuid) {
+        int idx = combo->findData(uuid);
+        if (idx >= 0) combo->setCurrentIndex(idx);
+    };
+    select(m_modelCombo, s.value("model").toString());
+    select(m_sizeCombo, s.value("size").toString());
+    m_sourceImageEdit->setText(s.value("source_image").toString());
+    m_promptEdit->setPlainText(s.value("prompt").toString());
+    m_negativePromptEdit->setPlainText(s.value("negative_prompt").toString());
+    m_seedEdit->setText(s.value("seed").toString());
+    m_filenameEdit->setText(s.value("basename").toString());
+    m_datetimeCheckbox->setChecked(s.value("datetime").toBool());
+    statusBar()->showMessage("Preset loaded: " + name);
 }
 
 void MainWindow::showGeneralSettings() {
@@ -522,6 +625,7 @@ void MainWindow::newFile() {
         }
     }
     m_currentSavePath.clear();
+    m_refreshBtn->setEnabled(false);
     m_dirty = false;
     //m_sourceImageEdit->clear();
     //m_promptEdit->clear();

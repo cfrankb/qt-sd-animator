@@ -46,6 +46,9 @@ private slots:
     void newModel();
     void processClicked();
     void stopClicked();
+    void refreshFile();
+    void saveUiPreset();
+    void loadUiPreset();
     void selectSourceImage();
     QString executionTimeStr();
     void closeEvent(QCloseEvent* event);
@@ -73,6 +76,7 @@ private:
     QLabel* m_executionTimeLabel;
     QPushButton* m_processBtn;
     QPushButton* m_stopBtn;
+    QPushButton* m_refreshBtn;
     QLineEdit* m_outputDestEdit;
     QLineEdit* m_filenameEdit;
     QCheckBox* m_datetimeCheckbox;
